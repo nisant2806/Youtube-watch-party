@@ -40,23 +40,25 @@ const playBackEvent = (io, socket) => {
         state.isPlaying = false
         state.currentTime = 0
         state.updatedAt = Date.now()
-        state.videoUrl = videoId
+        state.videoId = videoId
         broadcastState(io, room)
     })
 
     socket.on("seek", (data) => {
         const room = getAuthorizeRoom(socket)
         if (!room) return
-        const state = state.playbackState
+        const state = room.playbackState
         if (!state.videoUrl) {
             socket.emit("room_error", { message: "Load a Video first" })
             return
         }
 
-        const time = date?.time
+        const time = data?.time
         if (typeof time !== "number" || !Number.isFinite(time) || time < 0) {
-            socket.emit("room_error", { message: "Invalid seek time." });
-            return;
+            socket.emit("room_error", {
+                message: "Invalid seek time."
+            })
+            return
         }
         state.currentTime = time
         state.updatedAt = Date.now()

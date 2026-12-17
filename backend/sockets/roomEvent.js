@@ -1,7 +1,6 @@
 const rooms = require("../store/roomStore")
 const { getId, removeUserFromRoom } = require("../services/roomService")
 const { getPlayBackSnapShot } = require("../services/playbackService")
-const { default: socket } = require("../../frontend/src/services/sockey")
 
 const roomEvent = (io, socket) => {
     socket.on("create_room", (data) => {
@@ -22,7 +21,7 @@ const roomEvent = (io, socket) => {
             playbackState: {
                 isPlaying: false,
                 currentTime: 0,
-                videoUrl: "",
+                videoId: "",
                 updatedAt: Date.now()
             },
             participants: [hostP]

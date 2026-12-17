@@ -5,9 +5,9 @@ const getAuthorizeRoom = (socket) => {
     if (!roomId) return
     const room = rooms.get(roomId)
     if (!room) return
-    const isMemeber = room.participants.filter((p) => p.id === socket.id)
+    const isMemeber = room.participants.find((p) => p.id === socket.id)
     if (!isMemeber) return
-    if (isMemeber !== "host" && isMemeber !== "moderator") {
+    if (isMemeber.role !== "host" && isMemeber.role !== "moderator") {
         socket.emit("room_error", { message: "You are not Authorized" })
         return
     }
@@ -31,7 +31,7 @@ const getPlayBackSnapShot = (room) => {
 const broadcastState = (io, room) => {
     io.to(room.roomId).emit(
         "sync_state",
-        getPlayBckSnapShot(room)
+        getPlayBackSnapShot(room)
     );
 };
 

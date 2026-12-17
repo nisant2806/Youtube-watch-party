@@ -9,17 +9,17 @@ import CreateRoom from "./CreateRoom"
 
 const Home = (props) => {
     const { username, setUsername, roomCode, setRoomCode, handleCreateRoom, handleJoinRoom, connected, error, setError } = props
-    const [modal, setModal] = useState(null);
+    const [modal, setModal] = useState(null)
 
     const openModal = (type) => {
-        setError("");
-        setModal(type);
-    };
+        setError("")
+        setModal(type)
+    }
 
     const closeModal = () => {
-        setModal(null);
-        setError("");
-    };
+        setModal(null)
+        setError("")
+    }
 
     return (
         <div>
@@ -167,7 +167,7 @@ const Home = (props) => {
                 </div>
             )}
         </div>
-    );
-};
+    )
+}
 
-export default Home;
+export default Home

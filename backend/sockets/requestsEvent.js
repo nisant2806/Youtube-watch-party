@@ -80,8 +80,8 @@ const requestEvent = (io, socket) => {
     socket.on("approve_request", (data) => {
         const room = getAuthorizeRoom(socket)
         if (!room) return
-        const requests = room.pending.find((p) => p.requestId === data?.requestId)
-        if (!requests) return
+        const request = room.pending.find((p) => p.requestId === data?.requestId)
+        if (!request) return
         const participant = room.participants.find((p) => p.id === request.participantId)
         room.pending = room.pending.filter((r) => r.requestId !== request.requestId)
         if (!participant) {

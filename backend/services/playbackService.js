@@ -32,11 +32,11 @@ const broadcastState = (io, room) => {
     io.to(room.roomId).emit(
         "sync_state",
         getPlayBackSnapShot(room)
-    );
+    )
 }
 
 const executePlaybackAction = (room, action, payload = {}) => {
-    const state = room.playbackState;
+    const state = room.playbackState
     if (action !== "change_video" && !state.videoId) {
         return {
             success: false,
@@ -69,7 +69,7 @@ const executePlaybackAction = (room, action, payload = {}) => {
             state.updatedAt = Date.now()
             break
         case "change_video":
-            const videoId = payload?.videoId;
+            const videoId = payload?.videoId
             if (
                 typeof videoId !== "string" ||
                 !/^[a-zA-Z0-9_-]{11}$/.test(videoId)
@@ -88,12 +88,12 @@ const executePlaybackAction = (room, action, payload = {}) => {
             return {
                 success: false,
                 message: "Invalid action."
-            };
+            }
     }
     return {
         success: true
-    };
-};
+    }
+}
 
 
 module.exports = { getAuthorizeRoom, getCurrentPosition, getPlayBackSnapShot, broadcastState, executePlaybackAction }

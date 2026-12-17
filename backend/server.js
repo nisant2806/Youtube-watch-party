@@ -6,10 +6,13 @@ const roomEvent = require("./sockets/roomEvent")
 const playBackEvent = require("./sockets/playbackEvent")
 const roleEvent = require("./sockets/roleEvents")
 const requestEvent = require("./sockets/requestsEvent")
+const dotEnv = require("dotenv")
 
 const app = express()
 app.use(express.json())
 app.use(cors())
+
+dotEnv.config()
 
 const server = http.createServer(app)
 
@@ -28,6 +31,8 @@ io.on("connection", (socket) => {
     requestEvent(io, socket)
 })
 
-server.listen(5000, () => {
+const PORT = process.env.PORT || 5000
+
+server.listen(PORT, () => {
     console.log("Server is running")
 })

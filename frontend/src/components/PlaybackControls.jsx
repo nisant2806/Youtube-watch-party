@@ -1,23 +1,23 @@
-import { useState } from "react";
+import { useState } from "react"
 
 const PlaybackControls = (props) => {
     const { isPlaying, handleTogglePlay, handleSeek, connected, videoId } = props
-    const [time, setTime] = useState("");
+    const [time, setTime] = useState("")
 
     const handleSubmit = (e) => {
-        e.preventDefault();
+        e.preventDefault()
 
-        if (!time.trim()) return;
+        if (!time.trim()) return
 
-        const seconds = Number(time);
+        const seconds = Number(time)
 
         if (
             !Number.isFinite(seconds) ||
             seconds < 0
-        ) return;
+        ) return
 
-        handleSeek(seconds);
-    };
+        handleSeek(seconds)
+    }
 
     return (
         <div>
@@ -45,7 +45,7 @@ const PlaybackControls = (props) => {
                 </button>
             </form>
         </div>
-    );
-};
+    )
+}
 
-export default PlaybackControls;
+export default PlaybackControls

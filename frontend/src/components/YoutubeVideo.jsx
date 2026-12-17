@@ -1,5 +1,5 @@
-import Youtube from "react-youtube";
-import { useRef, useEffect, useState } from "react";
+import Youtube from "react-youtube"
+import { useRef, useEffect, useState } from "react"
 
 const opts = {
     height: "390",
@@ -10,67 +10,67 @@ const opts = {
         disablekb: 1,
         playsinline: 1
     }
-};
+}
 
 const YoutubeVideo = ({ playbackState }) => {
 
-    const reference = useRef(null);
-    const [ready, setReady] = useState(false);
-    const [error, setError] = useState("");
+    const reference = useRef(null)
+    const [ready, setReady] = useState(false)
+    const [error, setError] = useState("")
 
     const handleReady = (event) => {
-        reference.current = event.target;
-        setReady(true);
-    };
+        reference.current = event.target
+        setReady(true)
+    }
 
     const getTargetTime = () => {
         if (!playbackState.isPlaying) {
-            return playbackState.currentTime;
+            return playbackState.currentTime
         }
 
         return playbackState.currentTime +
             Math.max(
                 0,
                 Date.now() - playbackState.receivedAt
-            ) / 1000;
-    };
+            ) / 1000
+    }
 
     useEffect(() => {
 
-        if (!ready || !reference.current) return;
+        if (!ready || !reference.current) return
 
-        const player = reference.current;
-        const targetTime = getTargetTime();
+        const player = reference.current
+        const targetTime = getTargetTime()
 
         if (playbackState.isPlaying) {
-            player.seekTo(targetTime, true);
-            player.playVideo();
+            player.seekTo(targetTime, true)
+            player.playVideo()
         } else {
-            player.pauseVideo();
+            player.pauseVideo()
 
             player.cueVideoById({
                 videoId: playbackState.videoId,
                 startSeconds: targetTime
-            });
+            })
         }
 
-    }, [ready, playbackState]);
+    }, [ready, playbackState])
 
     const handleResync = () => {
 
-        if (!reference.current) return;
+        if (!reference.current) return
 
         reference.current.seekTo(
             getTargetTime(),
             true
-        );
+        )
 
         if (playbackState.isPlaying) {
-            reference.current.playVideo();
+            reference.current.playVideo()
         } else {
-            reference.current.pauseVideo();
+            reference.current.pauseVideo()
         }
-    };
+    }
 
     return (
         <div>
@@ -96,7 +96,7 @@ const YoutubeVideo = ({ playbackState }) => {
                 </p>
             )}
         </div>
-    );
-};
+    )
+}
 
-export default YoutubeVideo;
+export default YoutubeVideo

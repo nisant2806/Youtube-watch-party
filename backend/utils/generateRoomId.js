@@ -1,9 +1,9 @@
 const room = require("../store/roomStore")
 
 const getId = () => {
-    let roomId;
+    let roomId
     do {
-        roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+        roomId = Math.random().toString(36).substring(2, 8).toUpperCase()
     } while (rooms.has(roomId))
     return roomId
 }

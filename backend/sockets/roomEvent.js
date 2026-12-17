@@ -7,11 +7,11 @@ const roomEvent = (io, socket) => {
         if (socket.data.roomId) {
             socket.emit("room_error", {
                 message: "Leave your current room first."
-            });
-            return;
+            })
+            return
         }
         const username = typeof data?.username === "string" ? data.username.trim()
-            : "";
+            : ""
         if (!username) {
             socket.emit("room_error", { message: "Username is not provided" })
             return
@@ -46,8 +46,8 @@ const roomEvent = (io, socket) => {
         if (socket.data.roomId) {
             socket.emit("room_error", {
                 message: "Leave your current room first."
-            });
-            return;
+            })
+            return
         }
         const username = typeof data?.username === "string" ? data.username.trim() : ""
         if (!username) {
@@ -66,21 +66,21 @@ const roomEvent = (io, socket) => {
         }
         const alreadyInRoom = getRoom.participants.some(
             (p) => p.id === socket.id || p.username.trim().toLowerCase() === username.toLowerCase()
-        );
+        )
         if (alreadyInRoom) {
-            socket.emit("room_error", { message: "You are already in this room or username is taken." });
-            return;
+            socket.emit("room_error", { message: "You are already in this room or username is taken." })
+            return
         }
         const newP = {
             id: socket.id,
             username: username,
             role: "participant"
-        };
-        getRoom.participants.push(newP);
-        socket.join(roomId);
-        socket.data.roomId = roomId;
-        console.log(`${username} (${socket.id}) joined room ${roomId}`);
-        io.to(roomId).emit("user_joined", getRoom);
+        }
+        getRoom.participants.push(newP)
+        socket.join(roomId)
+        socket.data.roomId = roomId
+        console.log(`${username} (${socket.id}) joined room ${roomId}`)
+        io.to(roomId).emit("user_joined", getRoom)
         socket.emit("sync_state", getPlayBackSnapShot(getRoom))
         socket.emit("requests_updated", getRoom.pending)
     })

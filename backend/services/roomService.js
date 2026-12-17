@@ -1,9 +1,9 @@
 const rooms = require("../store/roomStore")
 
 const getId = () => {
-    let roomId;
+    let roomId
     do {
-        roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+        roomId = Math.random().toString(36).substring(2, 8).toUpperCase()
     } while (rooms.has(roomId))
     return roomId
 }
@@ -35,10 +35,10 @@ const removeUserFromRoom = (io, socket) => {
     io.to(roomId).emit("requests_updated", room.pending)
     io.to(roomId).emit("user_left", room)
     if (room.participants.length === 0) {
-        rooms.delete(roomId);
-        console.log(`Room ${roomId} deleted because it is empty`);
+        rooms.delete(roomId)
+        console.log(`Room ${roomId} deleted because it is empty`)
     } else {
-        console.log(`${participants.username} left room ${roomId}`);
+        console.log(`${participants.username} left room ${roomId}`)
     }
 }
 

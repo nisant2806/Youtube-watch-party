@@ -25,6 +25,8 @@ const App = () => {
   const [error, setError] = useState("")
   const [videoUrl, setVideoUrl] = useState("")
   const [playbackState, setPlaybackState] = useState(initialPlaybackState)
+  const [requests, setRequests] = useState([])
+  const [notification, setNotification] = useState("")
 
   const navigate = useNavigate()
   const resetUser = () => {
@@ -36,6 +38,8 @@ const App = () => {
     setRole("")
     setVideoUrl("")
     setPlaybackState(initialPlaybackState)
+    setRequests([])
+    setNotification("")
   }
 
   useEffect(() => {
@@ -102,11 +106,8 @@ const App = () => {
       setError(data.message || "Room has Closed")
     }
     const onRoleAssigned = (updatedRoom) => {
-
       setRoom(updatedRoom);
-
       setParticipants(updatedRoom.participants);
-
       const currentUser =
         updatedRoom.participants.find(
           (p) => p.id === socket.id
@@ -122,6 +123,14 @@ const App = () => {
       )
     }
 
+    const onRequestsUpdated = (updatedRequests) => {
+      setRequests(updatedRequests)
+    }
+
+    const onRequestResult = (data) => {
+      setNotification(data.message)
+    }
+
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
     socket.on("room_created", createdRoom);
@@ -133,6 +142,8 @@ const App = () => {
     socket.on("sync_state", handleSync)
     socket.on("role_assigned", onRoleAssigned)
     socket.on("participant_removed", onParticipantRemoved)
+    socket.on("requests_updated", onRequestsUpdated)
+    socket.on("request_result", onRequestResult)
 
     return () => {
       socket.off("connect", onConnect);
@@ -146,6 +157,8 @@ const App = () => {
       socket.off("sync_state", handleSync)
       socket.off("role_assigned", onRoleAssigned)
       socket.off("participant_removed", onParticipantRemoved)
+      socket.off("requests_updated", onRequestsUpdated)
+      socket.off("request_result", onRequestResult)
     };
   }, []);
 
@@ -246,7 +259,25 @@ const App = () => {
   const handleRemove = (participantId) => {
     if (!socket.connected) return
     if (room?.hostId !== socket.id) return
-    socket.emit("participant_removed", { participantId })
+    socket.emit("remove_participants", { participantId })
+  }
+
+  const handleRequest = (action, payload = {}) => {
+    if (!socket.connected) return;
+    if (role !== "participant") return;
+    setError("");
+    setNotification("");
+    socket.emit("request_action", { action, payload })
+  }
+
+  const handleApprove = (requestId) => {
+    if (!socket.connected || !userAccess) return;
+    socket.emit("approve_request", { requestId })
+  }
+
+  const handleReject = (requestId) => {
+    if (!socket.connected || !userAccess) return;
+    socket.emit("reject_request", { requestId })
   }
 
   return (
@@ -267,7 +298,12 @@ const App = () => {
         handleSeek={handleSeek}
         handleLeaveRoom={handleLeaveRoom}
         handleRoleAssign={handleRoleAssign}
-        handleRemove={handleRemove} />} />
+        handleRemove={handleRemove}
+        requests={requests}
+        notification={notification}
+        handleRequest={handleRequest}
+        handleApprove={handleApprove}
+        handleReject={handleReject} />} />
     </Routes>
   );
 };

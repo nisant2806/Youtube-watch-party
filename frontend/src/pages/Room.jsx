@@ -1,4 +1,4 @@
-
+import RequestPanel from "../components/Requestpanel";
 import YoutubeVideo from "../components/YoutubeVideo";
 import PlaybackControls from "../components/PlaybackControls";
 
@@ -20,7 +20,12 @@ const Room = (props) => {
         handleSeek,
         handleLeaveRoom,
         handleRoleAssign,
-        handleRemove
+        handleRemove,
+        requests,
+        notification,
+        handleRequest,
+        handleApprove,
+        handleReject
     } = props;
 
     if (!roomId) return null;
@@ -85,7 +90,6 @@ const Room = (props) => {
                             </button>
                         </form>
                     )}
-
                     {playbackState.videoId ? (
                         <YoutubeVideo
                             key={playbackState.videoId}
@@ -154,7 +158,7 @@ const Room = (props) => {
                                                         : "moderator"
                                                 )
                                             }
-                                            className="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg"
+                                            className="bg-purple-100 text-purple-700 px-3 py-2 rounded-lg cursor-pointer"
                                         >
                                             {p.role === "moderator"
                                                 ? "Demote"
@@ -165,28 +169,31 @@ const Room = (props) => {
                                             onClick={() =>
                                                 handleRemove(p.id)
                                             }
-                                            className="bg-red-100 text-red-600 px-3 py-2 rounded-lg"
+                                            className="bg-red-100 text-red-600 px-3 py-2 rounded-lg cursor-pointer"
                                         >
                                             Remove
                                         </button>
-
                                     </div>
                                 )}
-
                         </div>
-
                     ))}
-
                 </div>
-
+                <RequestPanel
+                    role={role}
+                    requests={requests}
+                    playbackState={playbackState}
+                    connected={connected}
+                    notification={notification}
+                    handleRequest={handleRequest}
+                    handleApprove={handleApprove}
+                    handleReject={handleReject}
+                />
             </div>
-
             {error && (
                 <p className="text-red-500 mt-4">
                     {error}
                 </p>
             )}
-
         </div>
     );
 };

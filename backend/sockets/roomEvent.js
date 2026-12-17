@@ -31,7 +31,8 @@ const roomEvent = (io, socket) => {
                 videoId: "",
                 updatedAt: Date.now()
             },
-            participants: [hostP]
+            participants: [hostP],
+            pending: []
         }
         rooms.set(roomId, room)
         socket.join(roomId)

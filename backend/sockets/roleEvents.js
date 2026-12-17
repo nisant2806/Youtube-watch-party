@@ -10,7 +10,7 @@ const roleEvent = (io, socket) => {
             socket.emit("room_error", { message: "Only the host canassign role." })
             return
         }
-        const participantsId = data?.participantsId
+        const participantsId = data?.participantId
         const role = data?.role
         if (role !== "moderator" && role !== "participant") {
             socket.emit("room_error", { message: "Invalid Role." })

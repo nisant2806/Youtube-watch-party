@@ -33,6 +33,67 @@ const broadcastState = (io, room) => {
         "sync_state",
         getPlayBackSnapShot(room)
     );
+}
+
+const executePlaybackAction = (room, action, payload = {}) => {
+    const state = room.playbackState;
+    if (action !== "change_video" && !state.videoId) {
+        return {
+            success: false,
+            message: "Load a video first."
+        }
+    }
+    switch (action) {
+        case "play":
+            if (!state.isPlaying) {
+                state.isPlaying = true
+                state.updatedAt = Date.now()
+            }
+            break
+        case "pause":
+            if (state.isPlaying) {
+                state.currentTime = getCurrentPosition(state)
+                state.isPlaying = false
+                state.updatedAt = Date.now()
+            }
+            break
+        case "seek":
+            const time = payload?.time
+            if (typeof time !== "number" || !Number.isFinite(time) || time < 0) {
+                return {
+                    success: false,
+                    message: "Invalid seek time."
+                }
+            }
+            state.currentTime = time
+            state.updatedAt = Date.now()
+            break
+        case "change_video":
+            const videoId = payload?.videoId;
+            if (
+                typeof videoId !== "string" ||
+                !/^[a-zA-Z0-9_-]{11}$/.test(videoId)
+            ) {
+                return {
+                    success: false,
+                    message: "Invalid YouTube video ID."
+                }
+            }
+            state.videoId = videoId
+            state.currentTime = 0
+            state.isPlaying = false
+            state.updatedAt = Date.now()
+            break
+        default:
+            return {
+                success: false,
+                message: "Invalid action."
+            };
+    }
+    return {
+        success: true
+    };
 };
 
-module.exports = { getAuthorizeRoom, getCurrentPosition, getPlayBackSnapShot, broadcastState }
+
+module.exports = { getAuthorizeRoom, getCurrentPosition, getPlayBackSnapShot, broadcastState, executePlaybackAction }

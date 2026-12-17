@@ -30,8 +30,8 @@ const playBackEvent = (io, socket) => {
     socket.on("change_video", (data) => {
         const room = getAuthorizeRoom(socket)
         if (!room) return
-        const videoId = data.videoId
-        const isValidVideoId = /^[a-zA-Z0-9_-]{11}$/.test(videoId)
+        const videoId = data?.videoId
+        const isValidVideoId = typeof videoId === "string" && /^[a-zA-Z0-9_-]{11}$/.test(videoId)
         if (!videoId || !isValidVideoId) {
             socket.emit("room_error", { message: "Invalid Youtube Video." })
             return
@@ -48,7 +48,7 @@ const playBackEvent = (io, socket) => {
         const room = getAuthorizeRoom(socket)
         if (!room) return
         const state = room.playbackState
-        if (!state.videoUrl) {
+        if (!state.videoId) {
             socket.emit("room_error", { message: "Load a Video first" })
             return
         }

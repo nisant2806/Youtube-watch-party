@@ -1,26 +1,102 @@
-import Youtube from "react-youtube"
-import { useRef, useEffect } from "react"
-const YoutubeVideo = (props) => {
-    const { playBackState } = props
-    const reference = useRef(null)
-    const handleReady = (event) => {
-        reference.current = event.target
+import Youtube from "react-youtube";
+import { useRef, useEffect, useState } from "react";
+
+const opts = {
+    height: "390",
+    width: "100%",
+    playerVars: {
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        playsinline: 1
     }
+};
+
+const YoutubeVideo = ({ playbackState }) => {
+
+    const reference = useRef(null);
+    const [ready, setReady] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleReady = (event) => {
+        reference.current = event.target;
+        setReady(true);
+    };
+
+    const getTargetTime = () => {
+        if (!playbackState.isPlaying) {
+            return playbackState.currentTime;
+        }
+
+        return playbackState.currentTime +
+            Math.max(
+                0,
+                Date.now() - playbackState.receivedAt
+            ) / 1000;
+    };
 
     useEffect(() => {
-        if (!reference.current) return;
-        if (playBackState.isPlaying) {
-            reference.current?.playVideo()
+
+        if (!ready || !reference.current) return;
+
+        const player = reference.current;
+        const targetTime = getTargetTime();
+
+        if (playbackState.isPlaying) {
+            player.seekTo(targetTime, true);
+            player.playVideo();
         } else {
-            reference.current?.pauseVideo()
+            player.pauseVideo();
+
+            player.cueVideoById({
+                videoId: playbackState.videoId,
+                startSeconds: targetTime
+            });
         }
-    }, [playBackState.isPlaying])
+
+    }, [ready, playbackState]);
+
+    const handleResync = () => {
+
+        if (!reference.current) return;
+
+        reference.current.seekTo(
+            getTargetTime(),
+            true
+        );
+
+        if (playbackState.isPlaying) {
+            reference.current.playVideo();
+        } else {
+            reference.current.pauseVideo();
+        }
+    };
 
     return (
-        <div className="">
-            <Youtube videoId={playBackState.videoId} onReady={handleReady} />
-        </div>
-    )
-}
+        <div>
+            <Youtube
+                videoId={playbackState.videoId}
+                opts={opts}
+                onReady={handleReady}
+                onError={() =>
+                    setError("Unable to play this video.")
+                }
+            />
 
-export default YoutubeVideo
+            <button
+                onClick={handleResync}
+                disabled={!ready}
+            >
+                Enable / Resync Playback
+            </button>
+
+            {error && (
+                <p style={{ color: "red" }}>
+                    {error}
+                </p>
+            )}
+        </div>
+    );
+};
+
+export default YoutubeVideo;

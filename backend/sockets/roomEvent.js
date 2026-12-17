@@ -4,7 +4,14 @@ const { getPlayBackSnapShot } = require("../services/playbackService")
 
 const roomEvent = (io, socket) => {
     socket.on("create_room", (data) => {
-        const username = data?.username?.trim()
+        if (socket.data.roomId) {
+            socket.emit("room_error", {
+                message: "Leave your current room first."
+            });
+            return;
+        }
+        const username = typeof data?.username === "string" ? data.username.trim()
+            : "";
         if (!username) {
             socket.emit("room_error", { message: "Username is not provided" })
             return
@@ -35,12 +42,18 @@ const roomEvent = (io, socket) => {
     })
 
     socket.on("join_room", (data) => {
-        const username = data?.username?.trim()
+        if (socket.data.roomId) {
+            socket.emit("room_error", {
+                message: "Leave your current room first."
+            });
+            return;
+        }
+        const username = typeof data?.username === "string" ? data.username.trim() : ""
         if (!username) {
             socket.emit("room_error", { message: "UserName is required." })
             return
         }
-        const roomId = data?.roomId?.trim().toUpperCase()
+        const roomId = typeof data?.roomId === "string" ? data?.roomId?.trim().toUpperCase() : ""
         if (!roomId) {
             socket.emit("room_error", { message: "Room id required." })
             return

@@ -4,6 +4,7 @@ const cors = require("cors")
 const initializeServer = require("./config/socket")
 const roomEvent = require("./sockets/roomEvent")
 const playBackEvent = require("./sockets/playbackEvent")
+const roleEvent = require("./sockets/roleEvents")
 
 const app = express()
 app.use(express.json())
@@ -22,7 +23,7 @@ io.on("connection", (socket) => {
 
     roomEvent(io, socket)
     playBackEvent(io, socket)
-
+    roleEvent(io, socket)
 })
 
 server.listen(5000, () => {

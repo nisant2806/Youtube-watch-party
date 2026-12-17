@@ -2,10 +2,8 @@ import { useState, useEffect } from "react"
 import { useNavigate, Routes, Route } from "react-router"
 import React from "react"
 import socket from "./services/sockey"
-import YoutubeVideo from "./components/YoutubeVideo"
 import getYouTubeID from "get-youtube-id"
 import Home from "./pages/Home"
-import PlaybackControls from "./components/PlaybackControls"
 const Room = React.lazy(() => import("./pages/Room"))
 
 const initialPlaybackState = {
@@ -134,7 +132,7 @@ const App = () => {
     socket.on("room_closed", roomClosed)
     socket.on("sync_state", handleSync)
     socket.on("role_assigned", onRoleAssigned)
-    socket.on("remove_participants", onParticipantRemoved)
+    socket.on("participant_removed", onParticipantRemoved)
 
     return () => {
       socket.off("connect", onConnect);
@@ -147,9 +145,17 @@ const App = () => {
       socket.off("room_closed", roomClosed)
       socket.off("sync_state", handleSync)
       socket.off("role_assigned", onRoleAssigned)
-      socket.off("remove_participants", onParticipantRemoved)
+      socket.off("participant_removed", onParticipantRemoved)
     };
   }, []);
+
+  useEffect(() => {
+    if (roomId) {
+      navigate("/room", { replace: true });
+    } else {
+      navigate("/", { replace: true });
+    }
+  }, [roomId, navigate]);
 
   const isPlaying = playbackState.isPlaying
   const userAccess = role === "host" || role === "moderator"
@@ -162,7 +168,6 @@ const App = () => {
       return;
     }
     setError("");
-    navigate("/room")
     socket.emit("create_room", { username: username.trim() });
   };
 
@@ -186,8 +191,7 @@ const App = () => {
       setError("Room code is required.");
       return;
     }
-    setError("");
-    navigate("/room")
+    setError("")
     socket.emit("join_room", {
       roomId: roomCode.trim().toUpperCase(),
       username: username.trim(),
@@ -235,20 +239,35 @@ const App = () => {
 
   const handleRoleAssign = (participantId, role) => {
     if (!socket.connected) return
-    if (!room?.hostId !== socket.id) return
+    if (room?.hostId !== socket.id) return
     socket.emit("assign_role", { participantId, role })
   }
 
   const handleRemove = (participantId) => {
     if (!socket.connected) return
     if (room?.hostId !== socket.id) return
-    socket.emit("remove_participants", { participantId })
+    socket.emit("participant_removed", { participantId })
   }
 
   return (
     <Routes>
-      <Route path="/" element={<Home username={username} setUsername={setUsername} roomCode={roomCode} setRoomCode={setRoomCode} roomId={roomId} setRoomId={setRoomId} participants={participants} setParticipants={setParticipants} playbackState={playbackState} setPlaybackState={setPlaybackState} role={role} setRole={setRole} room={room} setRoom={setRoom} connected={connected} setConnected={setConnected} error={error} setError={setError} socket={socket} />} />
-      <Route path="/room" element={<Room />} />
+      <Route path="/" element={<Home username={username} setUsername={setUsername} roomCode={roomCode} setRoomCode={setRoomCode} roomId={roomId} setRoomId={setRoomId} room={room} setRoom={setRoom} connected={connected} setConnected={setConnected} error={error} setError={setError} handleCreateRoom={handleCreateRoom} handleJoinRoom={handleJoinRoom} />} />
+      <Route path="/room" element={<Room room={room}
+        roomId={roomId}
+        role={role}
+        participants={participants}
+        connected={connected}
+        playbackState={playbackState}
+        videoUrl={videoUrl}
+        setVideoUrl={setVideoUrl}
+        userAccess={userAccess}
+        error={error}
+        handleVideoChange={handleVideoChange}
+        handleTogglePlay={handleTogglePlay}
+        handleSeek={handleSeek}
+        handleLeaveRoom={handleLeaveRoom}
+        handleRoleAssign={handleRoleAssign}
+        handleRemove={handleRemove} />} />
     </Routes>
   );
 };

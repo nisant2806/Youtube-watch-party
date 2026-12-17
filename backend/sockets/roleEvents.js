@@ -12,7 +12,7 @@ const roleEvent = (io, socket) => {
         }
         const participantsId = data?.participantsId
         const role = data?.role
-        if (role !== "moderator" && role !== "host") {
+        if (role !== "moderator" && role !== "participant") {
             socket.emit("room_error", { message: "Invalid Role." })
             return
         }
@@ -24,26 +24,27 @@ const roleEvent = (io, socket) => {
     })
 
     socket.on("remove_participants", (data) => {
-        const roomId = socket.data.id
+        const roomId = socket.data.roomId
         if (!roomId) return
         const room = rooms.get(roomId)
         if (!room) return
         if (room.hostId !== socket.id) {
             socket.emit("room_error", { message: "You Cannot remove Participants." })
+            return
         }
-        const participantsId = data?.participantsId
+        const participantsId = data?.participantId
         if (participantsId === room.hostId) return
-        const participant = rooms.participants.find((p) => p.id === participantsId)
+        const participant = room.participants.find((p) => p.id === participantsId)
         if (!participant) return
         const socketT = io.sockets.sockets.get(participantsId)
         room.participants = room.participants.filter((p) => p.id !== participantsId)
         if (socketT) {
             socketT.leave(roomId)
             delete socketT.data.roomId
+            socketT.emit("participant_removed", {
+                message: "You were removed by the host."
+            })
         }
-        socketT.emit("participant_removed", {
-            message: "You were removed by the host."
-        })
         io.to(roomId).emit("user_left", room)
     })
 }

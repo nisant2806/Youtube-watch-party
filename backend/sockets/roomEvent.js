@@ -71,20 +71,18 @@ const roomEvent = (io, socket) => {
             socket.emit("room_error", { message: "You are already in this room or username is taken." });
             return;
         }
-
         const newP = {
             id: socket.id,
             username: username,
             role: "participant"
         };
-
         getRoom.participants.push(newP);
         socket.join(roomId);
         socket.data.roomId = roomId;
-
         console.log(`${username} (${socket.id}) joined room ${roomId}`);
         io.to(roomId).emit("user_joined", getRoom);
         socket.emit("sync_state", getPlayBackSnapShot(getRoom))
+        socket.emit("requests_updated", getRoom.pending)
     })
 
     socket.on("leave_room", () => {

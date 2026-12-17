@@ -28,10 +28,12 @@ const removeUserFromRoom = (io, socket) => {
         return
     }
     room.participants = room.participants.filter((p) => p.id !== socket.id)
+    room.pending = room.pending.filter((r) => r.participantId !== socket.id)
     socket.leave(roomId)
     socket.data.roomId = null
     socket.emit("room_left")
-    io.to(roomId).emit("user_left", room);
+    io.to(roomId).emit("requests_updated", room.pending)
+    io.to(roomId).emit("user_left", room)
     if (room.participants.length === 0) {
         rooms.delete(roomId);
         console.log(`Room ${roomId} deleted because it is empty`);

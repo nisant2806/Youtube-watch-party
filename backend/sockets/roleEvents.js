@@ -45,6 +45,8 @@ const roleEvent = (io, socket) => {
                 message: "You were removed by the host."
             })
         }
+        room.pending = room.pending.filter((r) => r.participantId !== participantsId)
+        io.to(roomId).emit("requests_updated", room.pending)
         io.to(roomId).emit("user_left", room)
     })
 }

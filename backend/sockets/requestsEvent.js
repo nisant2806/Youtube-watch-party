@@ -1,8 +1,7 @@
 const rooms = require("../store/roomStore")
 const { randomUUID } = require("crypto")
 
-const { getAuthorizeRoom, executePlaybackAction , broadcastState } = require("../services/playbackService")
-const { request } = require("http")
+const { getAuthorizeRoom, executePlaybackAction, broadcastState } = require("../services/playbackService")
 
 const requestEvent = (io, socket) => {
     socket.on("request_action", (data) => {
@@ -81,9 +80,9 @@ const requestEvent = (io, socket) => {
     socket.on("approve_request", (data) => {
         const room = getAuthorizeRoom(socket)
         if (!room) return
-        const pendingRequests = room.pending.find((p) => p.requestId === data?.requestId)
-        if (!pendingRequests) return
-        const participant = room.participant.find((p) => p.id === request.participantId)
+        const requests = room.pending.find((p) => p.requestId === data?.requestId)
+        if (!requests) return
+        const participant = room.participants.find((p) => p.id === request.participantId)
         room.pending = room.pending.filter((r) => r.requestId !== request.requestId)
         if (!participant) {
             io.to(room.roomId).emit("requests_updated", room.pending)

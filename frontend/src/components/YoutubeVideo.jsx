@@ -8,9 +8,10 @@ const opts = {
         autoplay: 0,
         controls: 0,
         disablekb: 1,
-        playsinline: 1
+        playsinline: 1,
+        origin: window.location.origin
     }
-}
+};
 
 const YoutubeVideo = ({ playbackState }) => {
 
@@ -36,12 +37,9 @@ const YoutubeVideo = ({ playbackState }) => {
     }
 
     useEffect(() => {
-
         if (!ready || !reference.current) return
-
         const player = reference.current
         const targetTime = getTargetTime()
-
         if (playbackState.isPlaying) {
             player.seekTo(targetTime, true)
             player.playVideo()
@@ -86,8 +84,9 @@ const YoutubeVideo = ({ playbackState }) => {
             <button
                 onClick={handleResync}
                 disabled={!ready}
+                className="bg-gray-300 rounded-md border-2 border-black p-2 my-3"
             >
-                Enable / Resync Playback
+                Resync Playback
             </button>
 
             {error && (

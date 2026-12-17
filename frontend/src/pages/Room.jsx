@@ -27,22 +27,37 @@ const Room = (props) => {
         handleReject
     } = props
     if (!roomId) return null
+    const handleCopyRoom = async () => {
+        try {
+            await navigator.clipboard.writeText(roomId);
+            alert("Room code copied!");
+        } catch (error) {
+            console.error("Unable to copy room code:", error);
+        }
+    };
     return (
         <div className="max-w-7xl mx-auto p-6">
             <div className="flex justify-between items-center mb-6">
-                <div className="flex">
-                    <h1 className="text-3xl font-bold">
-                        YouTube Watch Party
-                    </h1>
-                    <p>Room ID: {roomId}</p>
-                    <p>Your Role: {role}</p>
-                    <p>
-                        {connected ? "Connected" : "Disconnected"}
-                    </p>
+                <div className="">
+                    <h1 className="text-3xl font-bold">YouTube Watch Party</h1>
                 </div>
                 <button onClick={handleLeaveRoom} disabled={!connected} className="bg-red-500 text-white px-4 py-2 rounded-lg">
                     Leave Room
                 </button>
+            </div>
+            <hr className="text-sm my-4" />
+            <div className="flex justify-between">
+                <div className="flex items-center gap-3 my-2">
+                    <p className="text-2xl font-bold">Room <span className="text-blue-800">{roomId}</span></p>
+                    <button
+                        onClick={handleCopyRoom}
+                        className="bg-purple-100 text-purple-700 px-2 py-1 rounded-lg cursor-pointer"
+                    >
+                        Copy Code
+                    </button>
+                </div>
+                <p className="text-xl font-semibold">Role: {role}</p>
+                <p className={connected ? "text-green-500" : "text-red-500"} >{connected ? "Connected" : "Disconnected"}</p>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
@@ -125,12 +140,14 @@ const Room = (props) => {
                     handleReject={handleReject}
                 />
             </div>
-            {error && (
-                <p className="text-red-500 mt-4">
-                    {error}
-                </p>
-            )}
-        </div>
+            {
+                error && (
+                    <p className="text-red-500 mt-4">
+                        {error}
+                    </p>
+                )
+            }
+        </div >
     )
 }
 
